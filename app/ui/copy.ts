@@ -249,3 +249,14 @@ Object.assign(production.ckb, {
   vis_private_hint:"تەنها بۆ تۆ، خاوەن، دیارە. بەڕێوەبەرانی بەشەکانیش نایبینن.",
   visibilityHint:"دیاری بکە کێ دەتوانێت هەموو ئەرشیفەکە ببینێت. هەر ئەندام و وێنە و چیرۆکێکیش ڕێکخستنی «کێ دەتوانێت ببینێت»ی خۆی هەیە.",
 });
+
+Object.assign(production.en, {
+  footerTagline:"A shared archive of the Mirawdali family: our family tree, old photographs and stories, gathered and kept by relatives for the generations to come.",
+  footerExplore:"Explore", footerContribute:"Contribute", footerAbout:"About",
+  footerRights:"Photos and stories belong to the family members who shared them.",
+});
+Object.assign(production.ckb, {
+  footerTagline:"ئەرشیفێکی هاوبەشی بنەماڵەی میراودەلی: شەجەرەی خێزان، وێنە کۆنەکان و چیرۆکەکان، کە خزمەکان کۆیان دەکەنەوە و بۆ نەوەکانی داهاتووی دەپارێزن.",
+  footerExplore:"گەڕان", footerContribute:"بەشداری", footerAbout:"دەربارە",
+  footerRights:"وێنە و چیرۆکەکان هی ئەو ئەندامانەی بنەماڵەن کە هاوبەشیان کردوون.",
+});

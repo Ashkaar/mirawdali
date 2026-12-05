@@ -344,7 +344,34 @@ export default function Site({ archive, authResult }: { archive: Archive; authRe
         </>}
     </section>}</main>
     {navigation("tabs bottom-tabs")}
-    <footer><span className="footer-brand"><img src="/logo.svg" alt="" width={36} height={36} />Mirawdali · میراودەلی</span><span className="footer-links"><button className="plain" onClick={() => go("howto")}>{t("howTo")}</button><button className="plain" onClick={() => open({type:"privacy"})}>{t("privacy")}</button></span></footer>
+    <footer className="site-footer">
+      <div className="footer-grid">
+        <div className="footer-about">
+          <span className="footer-brand"><img src="/logo.svg" alt="" width={48} height={48} /><span><strong>{t("title")}</strong><small>{t("archive")}</small></span></span>
+          <p>{t("footerTagline")}</p>
+          <p className="footer-credit">{t("developed")} <strong>Ashkar Rashid</strong></p>
+        </div>
+        <nav aria-label={t("footerExplore")}><h2>{t("footerExplore")}</h2><ul>
+          {tabs.map(tab => <li key={tab}><button className="plain" onClick={() => go(tab)}>{t(tab === "tree" ? "familyTree" : tab)}</button></li>)}
+        </ul></nav>
+        <nav aria-label={t("footerContribute")}><h2>{t("footerContribute")}</h2><ul>
+          <li><button className="plain" onClick={() => contribute("suggestion")}>{t("suggest")}</button></li>
+          <li><button className="plain" onClick={() => contribute("photo")}>{t("submitPhoto")}</button></li>
+          <li><button className="plain" onClick={() => contribute("post")}>{t("write")}</button></li>
+          <li><button className="plain" onClick={() => open(archive.signedIn ? {type:"submissions"} : {type:"auth",mode:"signup"})}>{t(archive.signedIn ? "status" : "signup")}</button></li>
+        </ul></nav>
+        <nav aria-label={t("footerAbout")}><h2>{t("footerAbout")}</h2><ul>
+          <li><button className="plain" onClick={() => go("home")}>{t("aboutTitle")}</button></li>
+          <li><button className="plain" onClick={() => go("howto")}>{t("howTo")}</button></li>
+          <li><a href="/privacy">{t("privacy")}</a></li>
+          <li><button className="plain" onClick={switchLanguage} lang={language === "en" ? "ckb" : "en"}>{language === "en" ? "کوردی" : "English"}</button></li>
+        </ul></nav>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} {t("title")} · میراودەلی</span>
+        <span>{t("footerRights")}</span>
+      </div>
+    </footer>
     {currentPanel && <Dialog title={currentPanel.title} close={() => open(null)} t={t}>
       {currentPanel.content}
       {(message.error || message.success) && <p className="action-status" role={message.error ? "alert" : "status"}>{t(message.error ?? message.success ?? "")}</p>}
