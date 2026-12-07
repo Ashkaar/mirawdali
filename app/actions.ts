@@ -10,8 +10,20 @@ const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim()
 const siteUrl = () => process.env.SITE_URL ?? "http://localhost:3000";
 const fail = (code: string) => ({ error: code });
 const ok = (code: string) => ({ success: code });
+/** Turns Supabase sign-in errors into messages people can act on. */
+function authFailure(error: { code?: string; status?: number } | null, email?: string) {
+  const code = error?.code ?? "";
+  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || error?.status === 429) return { error: "tooManyEmails", email };
+  if (code === "email_not_confirmed") return { error: "emailNotConfirmed", email };
+  if (code === "invalid_credentials") return { error: "wrongCredentials" };
+  if (code === "weak_password") return { error: "weakPassword" };
+  if (code === "email_address_invalid" || code === "validation_failed") return { error: "invalidEmail" };
+  if (code === "user_already_exists" || code === "email_exists") return { error: "alreadyRegistered" };
+  return { error: "authError" };
+}
 
-export async function authAction(form: FormData) {
+export type AuthResult = { error?: string; success?: string; email?: string };
+export async function authAction(form: FormData): Promise<AuthResult> {
   if (!backendReady) return fail("unavailable");
   const db = await database();
   const mode = text(form, "mode");
@@ -34,26 +46,34 @@ export async function authAction(form: FormData) {
   if (mode === "reset") {
     if (!email || email.length > 254) return fail("invalid");
     const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() });
-    return error ? fail("authError") : ok("resetSent");
+    return error ? authFailure(error, email) : ok("resetSent");
+  }
+  if (mode === "resend") {
+    if (!email || email.length > 254) return fail("invalid");
+    const { error } = await db.auth.resend({ type: "signup", email, options: { emailRedirectTo: siteUrl() } });
+    return error ? authFailure(error, email) : { success: "emailResent", email };
   }
   if (mode === "newPassword") {
     if (password.length < 8 || password.length > 100) return fail("invalid");
     const { error } = await db.auth.updateUser({ password });
-    return error ? fail("authError") : ok("passwordUpdated");
+    return error ? authFailure(error) : ok("passwordUpdated");
   }
   if (!email || email.length > 254 || !password || password.length > 100) return fail("invalid");
   if (mode === "signup") {
-    if (password.length < 8) return fail("invalid");
+    if (password.length < 8) return fail("weakPassword");
     const firstName = text(form, "first_name");
     if (firstName.length > 40) return fail("invalid");
-    const { error } = await db.auth.signUp({
+    const { data, error } = await db.auth.signUp({
       email, password, options: { emailRedirectTo: siteUrl(), data: firstName ? { first_name: firstName } : undefined },
     });
-    return error ? fail("authError") : ok("verifyEmail");
+    if (error) return authFailure(error, email);
+    // Supabase hides already-confirmed addresses by returning a user with no identities.
+    if (data.user && data.user.identities?.length === 0) return fail("alreadyRegistered");
+    return { success: "verifyEmail", email };
   }
   if (mode !== "login") return fail("invalid");
   const { error } = await db.auth.signInWithPassword({ email, password });
-  if (error) return fail("authError");
+  if (error) return authFailure(error, email);
   revalidatePath("/");
   return ok("signedIn");
 }

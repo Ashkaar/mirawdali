@@ -260,3 +260,28 @@ Object.assign(production.ckb, {
   footerExplore:"گەڕان", footerContribute:"بەشداری", footerAbout:"دەربارە",
   footerRights:"وێنە و چیرۆکەکان هی ئەو ئەندامانەی بنەماڵەن کە هاوبەشیان کردوون.",
 });
+
+Object.assign(production.en, {
+  checkEmail:"Check your email", checkEmailTitle:"Check your email",
+  checkEmailBody:"We've sent a confirmation link to", confirmFirst:"Please confirm your email address first. We sent a link to",
+  checkSpam:"Open the link to finish setting up your account. If it hasn't arrived within a few minutes, check your spam or promotions folder.",
+  resendEmail:"Resend email", resendIn:"Resend email in {s}s", emailResent:"Confirmation email sent again.",
+  tooManyEmails:"An email was sent moments ago. Please wait a minute before asking for another.",
+  emailNotConfirmed:"Please confirm your email address first. Check your inbox for the link.",
+  wrongCredentials:"The email or password is incorrect.", weakPassword:"Choose a password of at least 8 characters.",
+  invalidEmail:"Check the email address and try again.",
+  alreadyRegistered:"An account with this email already exists. Sign in instead, or use “Forgot password?”.",
+  showPassword:"Show password", hidePassword:"Hide password",
+});
+Object.assign(production.ckb, {
+  checkEmail:"ئیمەیڵەکەت بپشکنە", checkEmailTitle:"ئیمەیڵەکەت بپشکنە",
+  checkEmailBody:"بەستەری پشتڕاستکردنەوەمان نارد بۆ", confirmFirst:"تکایە سەرەتا ئیمەیڵەکەت پشتڕاست بکەرەوە. بەستەرێکمان نارد بۆ",
+  checkSpam:"بەستەرەکە بکەرەوە بۆ تەواوکردنی هەژمارەکەت. ئەگەر لە چەند خولەکێکدا نەگەیشت، بوخچەی سپام یان پرۆمۆشنەکان بپشکنە.",
+  resendEmail:"ناردنەوەی ئیمەیڵ", resendIn:"ناردنەوە دوای {s} چرکە", emailResent:"ئیمەیڵی پشتڕاستکردنەوە دووبارە نێردرا.",
+  tooManyEmails:"چەند ساتێک لەمەوبەر ئیمەیڵێک نێردرا. تکایە یەک خولەک چاوەڕێ بکە پێش داواکردنی یەکێکی تر.",
+  emailNotConfirmed:"تکایە سەرەتا ئیمەیڵەکەت پشتڕاست بکەرەوە. بەستەرەکە لە ئیمەیڵەکەتدا ببینە.",
+  wrongCredentials:"ئیمەیڵ یان وشەی نهێنی هەڵەیە.", weakPassword:"وشەی نهێنییەکی لانیکەم ٨ پیت هەڵبژێرە.",
+  invalidEmail:"ئیمەیڵەکە بپشکنە و دووبارە هەوڵ بدەوە.",
+  alreadyRegistered:"هەژمارێک بەم ئیمەیڵە هەیە. لە جیاتی ئەوە بچۆ ژوورەوە، یان «وشەی نهێنیت لەبیرچووە؟» بەکاربهێنە.",
+  showPassword:"پیشاندانی وشەی نهێنی", hidePassword:"شاردنەوەی وشەی نهێنی",
+});

@@ -791,3 +791,21 @@ a.outline { color: inherit; }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 34px 18px 26px; gap: 26px 20px; }
   .footer-bottom { padding: 16px 18px; flex-direction: column; }
 }
+
+/* Password show/hide */
+.password-field { position: relative; display: block; }
+.password-field input { width: 100%; padding-inline-end: 48px; }
+.password-toggle {
+  position: absolute; inset-block: 0; inset-inline-end: 4px; width: 42px; display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--muted); padding: 0;
+}
+.password-toggle:hover { color: var(--accent); }
+.password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Check your email */
+.check-email { text-align: center; justify-items: center; }
+.check-email-icon { width: 56px; height: 56px; padding: 12px; border-radius: 50%; background: var(--soft); fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+.check-email h3 { font: 500 1.4rem Georgia, serif; }
+:lang(ckb) .check-email h3 { font-family: system-ui, sans-serif; font-weight: 700; }
+.check-email strong { overflow-wrap: anywhere; }
+.check-email form { width: 100%; }

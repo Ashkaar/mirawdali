@@ -22,12 +22,12 @@ const tabIcons: Record<string, ReactNode> = {
   blog: <><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></>,
 };
 type View = typeof views[number];
-type AuthMode = "login" | "signup" | "reset" | "newPassword";
+type AuthMode = "login" | "signup" | "reset" | "newPassword" | "checkEmail";
 type Panel = { type: "account" | "privacy" | "submissions" | "profile" } |
-  { type: "auth"; mode: AuthMode } | { type: "member"; member: Member } |
+  { type: "auth"; mode: AuthMode; email?: string; notice?: string } | { type: "member"; member: Member } |
   { type: "entry"; entry: Contribution } |
   { type: "contribute"; kind: Kind; member?: Member };
-type Result = { error?: string; success?: string };
+type Result = { error?: string; success?: string; email?: string };
 
 function Dialog({ title, close, children, t }: { title: string; close: () => void; children: ReactNode; t: Translate }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -84,6 +84,42 @@ function GoogleLogo() {
     <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
     <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
   </svg>;
+}
+
+/** Shown after signing up: where the email went, a resend button with a one-minute cooldown, and spam-folder advice. */
+function CheckEmail({ email, notice, t, busy, resend, back }: {
+  email: string; notice?: string; t: Translate; busy: boolean; resend: (event: FormEvent<HTMLFormElement>) => void; back: () => void;
+}) {
+  const [wait, setWait] = useState(60);
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = window.setTimeout(() => setWait(wait - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [wait]);
+  return <div className="auth check-email">
+    <svg className="check-email-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+    <h3>{t("checkEmailTitle")}</h3>
+    <p>{t(notice === "emailNotConfirmed" ? "confirmFirst" : "checkEmailBody")} <strong dir="ltr">{email}</strong></p>
+    <p className="hint">{t("checkSpam")}</p>
+    <form onSubmit={event => { resend(event); setWait(60); }}>
+      <input type="hidden" name="mode" value="resend" /><input type="hidden" name="email" value={email} />
+      <button className="outline auth-submit" disabled={busy || wait > 0}>{wait > 0 ? t("resendIn").replace("{s}", String(wait)) : t("resendEmail")}</button>
+    </form>
+    <button className="plain auth-back" onClick={back}>← {t("backToSignIn")}</button>
+  </div>;
+}
+
+/** Password box with a show/hide button. */
+function PasswordInput({ t, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { t: Translate }) {
+  const [shown, setShown] = useState(false);
+  return <span className="password-field">
+    <input {...props} type={shown ? "text" : "password"} />
+    <button type="button" className="password-toggle" aria-label={t(shown ? "hidePassword" : "showPassword")} aria-pressed={shown} onClick={() => setShown(!shown)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">{shown
+        ? <><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c5 0 8.6 4.1 9.7 7-.4 1-1.1 2.2-2.1 3.3M6.6 6.6C4.6 7.9 3 9.9 2.3 12c1.1 2.9 4.7 7 9.7 7 1.9 0 3.6-.6 5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></>
+        : <><path d="M2.3 12C3.4 9.1 7 5 12 5s8.6 4.1 9.7 7c-1.1 2.9-4.7 7-9.7 7s-8.6-4.1-9.7-7z"/><circle cx="12" cy="12" r="3"/></>}</svg>
+    </button>
+  </span>;
 }
 
 const categoryOptions = (t: Translate) => categories.map(key => <option key={key} value={key}>{t(key)}</option>);
@@ -194,20 +230,32 @@ export default function Site({ archive, authResult }: { archive: Archive; authRe
       <option key={item.id} value={item.id}>{memberName(item,language)}</option>);
   }
 
-  function authView(mode: AuthMode): ReactNode {
+  function authView(mode: AuthMode, panel?: { email?: string; notice?: string }): ReactNode {
+    // An unconfirmed account, or one whose confirmation email was just sent, goes to the "check your email" screen.
+    const run = async (data: FormData): Promise<Result> => {
+      const result = await authAction(data);
+      if ((result.error === "emailNotConfirmed" || result.error === "tooManyEmails") && result.email && mode !== "checkEmail") {
+        open({type:"auth",mode:"checkEmail",email:result.email,notice:result.error});
+        return {};
+      }
+      return result;
+    };
     const afterAuth = (result: Result) => {
+      if (result.success === "verifyEmail" && result.email) { open({type:"auth",mode:"checkEmail",email:result.email}); return; }
       if (result.success === "signedIn" && nextContribution.current) {
         open(nextContribution.current);
         nextContribution.current = null;
       } else if (result.success === "signedIn" || result.success === "passwordUpdated") closeWithToast(result);
     };
-    const emailForm = <form className="auth-form" onSubmit={event => perform(event,authAction,afterAuth)}>
+    if (mode === "checkEmail") return <CheckEmail email={panel?.email ?? ""} notice={panel?.notice} t={t} busy={busy}
+      resend={event => perform(event,authAction)} back={() => open({type:"auth",mode:"login"})} />;
+    const emailForm = <form className="auth-form" onSubmit={event => perform(event,run,afterAuth)}>
       <input type="hidden" name="mode" value={mode} />
       {mode === "signup" && <label>{t("firstName")}<input name="first_name" dir="auto" maxLength={40} required autoComplete="given-name" /></label>}
       {mode !== "newPassword" && <label>{t("email")}<input type="email" name="email" autoComplete="email" maxLength={254} required /></label>}
       {mode !== "reset" && <label><span className="label-row">{t("secret")}
           {mode === "login" && <button type="button" className="plain" onClick={() => open({type:"auth",mode:"reset"})}>{t("forgotPassword")}</button>}</span>
-        <input type="password" name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "login" ? undefined : 8} maxLength={100} required />
+        <PasswordInput t={t} name="password" autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "login" ? undefined : 8} maxLength={100} required />
         {mode !== "login" && <small>{t("passwordHint")}</small>}</label>}
       <button className="primary auth-submit" disabled={busy}>{t(mode === "reset" ? "sendResetLink" : mode)}</button>
     </form>;
@@ -252,7 +300,7 @@ export default function Site({ archive, authResult }: { archive: Archive; authRe
         <button className="primary" disabled={busy}>{t("save")}</button>
       </form>};
     }
-    if (active.type === "auth") return { title:t(active.mode), content: authView(active.mode) };
+    if (active.type === "auth") return { title:t(active.mode), content: authView(active.mode, active) };
     if (active.type === "contribute") return {
       title:t(actionLabel[active.kind]),
       content:<form onSubmit={event => perform(event,submitContribution,closeWithToast)}>
